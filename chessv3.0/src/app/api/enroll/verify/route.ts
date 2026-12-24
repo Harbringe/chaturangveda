@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import nodemailer from 'nodemailer';
+import { createMailTransport } from '@/lib/mailer';
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
@@ -40,10 +40,11 @@ export async function POST(req: NextRequest) {
 
   // ─── Send emails ───
   const smtpUser = process.env.SMTP_USER;
-  const smtpPass = process.env.SMTP_PASS;
   const ownerEmail = process.env.OWNER_EMAIL || smtpUser;
 
-  if (!smtpUser || !smtpPass) {
+  const transporter = createMailTransport();
+
+  if (!transporter) {
     // Signature valid — skip email if SMTP not configured
     return NextResponse.json({ ok: true, emailSkipped: true });
   }
@@ -52,11 +53,6 @@ export async function POST(req: NextRequest) {
   const sessions = totalSessions ?? sessionsPerWeek * 4 * 3;
   const duration = monthsDuration ?? 3;
   const amountFormatted = `₹${Number(amount).toLocaleString('en-IN')}`;
-
-  const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: { user: smtpUser, pass: smtpPass },
-  });
 
   const headerStyle = 'background:linear-gradient(135deg,#1565C0,#0D47A1);border-radius:12px;padding:32px;color:#fff;margin-bottom:24px;';
   const rowStyle = (label: string, value: string) => `

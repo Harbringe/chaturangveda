@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sendEmailJs } from '@/lib/emailjs';
+import { sendFormEmail } from '@/lib/mailer';
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
@@ -12,16 +12,9 @@ export async function POST(req: NextRequest) {
   const fullPhone = `${countryCode || ''}${String(phone).replace(/[\s\-()]/g, '')}`;
 
   try {
-    await sendEmailJs({
-      form_type: 'Coach Application',
+    await sendFormEmail({
       subject: `New Coach Application - ${name}`,
-      name,
-      email,
-      phone: fullPhone,
-      experience: experience || 'Not provided',
-      rating: rating || 'Not rated',
-      availability: availability || 'Flexible',
-      message: message || 'No message',
+      replyTo: { name, address: email },
       details: [
         `Full Name: ${name}`,
         `Email: ${email}`,
@@ -31,11 +24,21 @@ export async function POST(req: NextRequest) {
         `Availability: ${availability || 'Flexible'}`,
         `About: ${message || 'No message'}`,
       ].join('\n'),
+      templateParams: {
+        form_type: 'Coach Application',
+        name,
+        email,
+        phone: fullPhone,
+        experience: experience || 'Not provided',
+        rating: rating || 'Not rated',
+        availability: availability || 'Flexible',
+        message: message || 'No message',
+      },
     });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error('EmailJS error:', err);
+    console.error('Form email error:', err);
     return NextResponse.json({ error: 'Failed to send email.' }, { status: 500 });
   }
 }

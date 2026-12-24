@@ -86,17 +86,20 @@ export default function BecomeACoachPage() {
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
 
+    // Open WhatsApp before awaiting anything, or browsers treat it as a popup and block it.
+    window.open(buildWhatsAppUrl(), '_blank', 'noopener');
+
     setStatus('loading');
     try {
       const res = await fetch('/api/coach-apply', {
         method: 'POST',
+        keepalive: true, // WhatsApp may push this page to the background
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed');
       setStatus('success');
-      window.open(buildWhatsAppUrl(), '_blank');
     } catch {
       setStatus('error');
     }
@@ -111,11 +114,10 @@ export default function BecomeACoachPage() {
             <div className={styles.successIcon}>✓</div>
             <h1 className={styles.successTitle}>Application Sent!</h1>
             <p className={styles.successText}>
-              WhatsApp has opened with your details. We&apos;ll review your application and get back to you within 2–3 business days.
-              {form.email && <> A confirmation has also been sent to <strong>{form.email}</strong>.</>}
+              We&apos;ve received your details. We&apos;ll review your application and get back to you within 2–3 business days.
             </p>
             <div className={styles.successActions}>
-              <a href="https://wa.me/+917569194709" target="_blank" rel="noopener noreferrer" className={`btn-primary ${styles.successBtn}`}>
+              <a href={buildWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className={`btn-primary ${styles.successBtn}`}>
                 Open WhatsApp
               </a>
               <Link href="/" className={`btn-secondary ${styles.successBtn}`}>Back to Home</Link>
