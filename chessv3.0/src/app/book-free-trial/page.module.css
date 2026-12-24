@@ -506,6 +506,22 @@
   text-align: center;
 }
 
+.successBanner {
+  padding: 14px 18px;
+  background: rgba(22, 163, 74, 0.06);
+  border: 1px solid rgba(22, 163, 74, 0.25);
+  border-radius: var(--border-radius-sm);
+  font-size: 0.88rem;
+  color: #166534;
+  text-align: center;
+}
+
+.successBanner a,
+.errorBanner a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* Submit button */
 .submitBtn {
   width: 100%;

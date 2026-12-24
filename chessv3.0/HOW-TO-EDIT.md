@@ -86,7 +86,7 @@ You don't need to know how to write any of this, but it helps when talking to a 
 | Framework | **Next.js 16** (React 19) | Renders pages. **This is a recent version** — don't blindly trust older Next.js tutorials. |
 | Language | TypeScript | Catches bugs at build time. |
 | Database | **MySQL** (managed cloud) | Stores blog posts, coaches, testimonials, etc. The connection string lives in `.env.local`. |
-| Email | **EmailJS** + Gmail SMTP backup | Sends form submissions to your inbox. |
+| Email | **SMTP mailbox** (Hostinger) + EmailJS backup | Sends form submissions to your inbox. |
 | Payments | **Razorpay** | Used on the `/enroll` page. |
 | Auth | A simple admin password + JWT cookie | Protects `/admin` routes. |
 | Hosting | **Vercel** (recommended) | Auto-deploys on every code push. |
@@ -237,9 +237,10 @@ This file is **secret**. It is *not* committed to git. Look at `.env.local.examp
 | `DB_CONN` | MySQL connection string. Format: `mysql://user:password@host:3306/database`. Special chars in the password (`@`, `:`, `$`) must be URL-encoded (`%40`, `%3A`, `%24`). |
 | `ADMIN_PASSWORD` | The password used to log in at `/admin`. Set this to something strong. |
 | `SESSION_SECRET` | A random 32+ char string used to sign the admin login cookie. Change it = logs everyone out. |
-| `SMTP_USER` / `SMTP_PASS` | Gmail address + **App Password** (not your real password — generate at https://myaccount.google.com/apppasswords). Used as a fallback to send notification emails. |
+| `SMTP_HOST` / `SMTP_PORT` | Mail server that sends notification emails. For a Hostinger mailbox: `smtp.hostinger.com` and `465`. Leave `SMTP_HOST` unset to use Gmail. |
+| `SMTP_USER` / `SMTP_PASS` | The mailbox address and its password. For Gmail, use an **App Password** (generate at https://myaccount.google.com/apppasswords). |
 | `OWNER_EMAIL` | The inbox that receives form notifications. |
-| `EMAILJS_SERVICE_ID` / `_TEMPLATE_ID` / `_PUBLIC_KEY` / `_PRIVATE_KEY` | EmailJS account credentials — the primary way forms get sent to you. |
+| `EMAILJS_SERVICE_ID` / `_TEMPLATE_ID` / `_PUBLIC_KEY` / `_PRIVATE_KEY` | EmailJS account credentials — the backup if SMTP fails. |
 | `RAZORPAY_KEY_ID` / `_SECRET` | Razorpay server-side keys. **Secret** — never share. |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Razorpay client-side key. Safe to expose (loads in the browser). |
 | `NEXT_PUBLIC_SITE_URL` | The full URL of the live site, e.g. `https://chaturangveda.in`. Used for SEO links. |
@@ -539,11 +540,13 @@ The verification token sits in `layout.tsx` under `verification.google`. Your de
 
 1. User fills out the form on `/book-free-trial`.
 2. Browser sends the data to `/api/contact` (code: `src/app/api/contact/route.ts`).
-3. Server calls **EmailJS** which forwards the message to `OWNER_EMAIL`.
+3. Server emails `OWNER_EMAIL` through the SMTP mailbox. If that fails, it tries **EmailJS**.
 4. The user gets a success message.
 
 If form submissions stop arriving:
-- Check EmailJS dashboard — has the monthly quota been hit?
+- Check the server logs for `SMTP error` or `Form email error`.
+- Check that the `SMTP_*` variables match the mailbox (was its password changed?).
+- Check EmailJS dashboard — has the monthly quota been hit? Does Gmail need reconnecting?
 - Check the EmailJS credentials in `.env.local` / Vercel env vars.
 - Look at the server logs on Vercel (Functions → /api/contact).
 
@@ -563,10 +566,10 @@ Same flow but posts to `/api/coach-apply`.
 
 ### How emails actually leave
 
-Primary: **EmailJS** (a third-party that sends mail from a template).
-Fallback: Gmail SMTP via Nodemailer (using the SMTP_USER / SMTP_PASS app password).
+Primary: the SMTP mailbox (`SMTP_*` variables) via Nodemailer — see `src/lib/mailer.ts`.
+Backup for the two forms: **EmailJS** (a third-party that sends mail from a template).
 
-You can switch the recipient at any time by changing `OWNER_EMAIL`.
+Change `OWNER_EMAIL` to switch the SMTP recipient. The EmailJS recipient is set in the EmailJS template, so change it there too.
 
 ---
 
