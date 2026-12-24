@@ -66,7 +66,7 @@ interface Form {
   message: string;
 }
 type Errors = Partial<Record<keyof Form, string>>;
-type Status = 'idle' | 'loading' | 'error';
+type Status = 'idle' | 'loading' | 'success' | 'error';
 
 const WHATSAPP_NUMBER = '917569194709';
 
@@ -85,6 +85,7 @@ export default function BookFreeTrial() {
   const [errors, setErrors] = useState<Errors>({});
   const [levelOpen, setLevelOpen] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
+  const [bookingUrl, setBookingUrl] = useState('');
   const levelRef = useRef<HTMLDivElement>(null);
 
   // Close level dropdown on outside click
@@ -135,10 +136,17 @@ export default function BookFreeTrial() {
     const countryEntry = countryCodes.find((c) => c.dial === form.countryCode);
     const country = countryEntry ? countryEntry.code : '';
 
+    // Open the calendar before awaiting anything: browsers block window.open
+    // once the click is no longer "active". It must open even if the email fails.
+    const url = buildBookingUrl(form.parentName.trim(), form.email.trim(), fullPhone, country);
+    setBookingUrl(url);
+    window.open(url, '_blank', 'noopener');
+
     setStatus('loading');
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
+        keepalive: true, // the calendar tab may push this page to the background
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
@@ -151,8 +159,7 @@ export default function BookFreeTrial() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed');
 
-      setStatus('idle');
-      window.open(buildBookingUrl(form.parentName.trim(), form.email.trim(), fullPhone, country), '_blank');
+      setStatus('success');
     } catch {
       setStatus('error');
     }
@@ -389,9 +396,17 @@ export default function BookFreeTrial() {
               />
             </div>
 
+            {status === 'success' && (
+              <div className={styles.successBanner} role="status">
+                We&apos;ve received your details. Pick your slot in the calendar tab, or{' '}
+                <a href={bookingUrl} target="_blank" rel="noopener noreferrer">open the booking calendar</a>.
+              </div>
+            )}
+
             {status === 'error' && (
-              <div className={styles.errorBanner}>
-                We could not send the details by email. Please try again or use WhatsApp instead.
+              <div className={styles.errorBanner} role="alert">
+                We could not send your details by email. Please message us on WhatsApp below, or{' '}
+                <a href={bookingUrl} target="_blank" rel="noopener noreferrer">pick a slot in the booking calendar</a>.
               </div>
             )}
 
