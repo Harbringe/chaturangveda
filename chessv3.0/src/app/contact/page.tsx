@@ -101,63 +101,9 @@ const faqSchema = {
   })),
 };
 
-const localBusinessSchema = {
-  '@context': 'https://schema.org',
-  '@type': ['EducationalOrganization', 'LocalBusiness'],
-  '@id': `${SITE_URL_CONTACT}/#organization`,
-  name: 'Chaturangveda',
-  alternateName: 'Chaturangveda Chess Academy',
-  url: SITE_URL_CONTACT,
-  logo: `${SITE_URL_CONTACT}/logo.png`,
-  image: `${SITE_URL_CONTACT}/chaturangveda_logo.png`,
-  description: 'Expert online chess coaching for kids by FIDE-rated coaches. Students across India, USA, UK, UAE, Australia and more.',
-  telephone: '+91-75691-94709',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Hyderabad',
-    addressRegion: 'Telangana',
-    addressCountry: 'IN',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: '17.3850',
-    longitude: '78.4867',
-  },
-  areaServed: [
-    { '@type': 'Country', name: 'India' },
-    { '@type': 'Country', name: 'United States' },
-    { '@type': 'Country', name: 'United Kingdom' },
-    { '@type': 'Country', name: 'United Arab Emirates' },
-    { '@type': 'Country', name: 'Australia' },
-    { '@type': 'Country', name: 'Singapore' },
-    { '@type': 'Country', name: 'New Zealand' },
-    { '@type': 'Country', name: 'Netherlands' },
-    { '@type': 'Country', name: 'Canada' },
-  ],
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '09:00',
-      closes: '19:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Saturday'],
-      opens: '09:00',
-      closes: '17:00',
-    },
-  ],
-  sameAs: ['https://wa.me/917569194709'],
-  priceRange: '₹₹',
-  currenciesAccepted: 'INR',
-  paymentAccepted: 'Cash, Credit Card, Bank Transfer',
-};
-
 export default function ContactPage() {
   return (
     <div className={styles.page}>
-      <JsonLd data={localBusinessSchema} />
       <JsonLd data={faqSchema} />
       <Navbar />
 

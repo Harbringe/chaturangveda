@@ -1,0 +1,46 @@
+.page {
+  background: var(--surface);
+  min-height: 100vh;
+}
+
+.main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 150px 24px 100px;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+  font-weight: 700;
+  color: var(--on-surface);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 48px;
+}
+
+.section {
+  margin-bottom: 40px;
+}
+
+.section h2 {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  color: var(--on-surface);
+  margin-bottom: 10px;
+}
+
+.section p {
+  color: var(--on-surface-variant);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.section a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--primary-container);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

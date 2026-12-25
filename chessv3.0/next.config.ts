@@ -45,7 +45,27 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: '/',
+        headers: [
+          { key: 'Link', value: '</llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml", </>; rel="alternate"; type="text/markdown"' },
+        ],
+      },
     ];
+  },
+  async rewrites() {
+    return {
+      // Must run before the prerendered homepage is matched.
+      beforeFiles: [
+        {
+          source: '/',
+          has: [{ type: 'header', key: 'accept', value: '(.*)text/markdown(.*)' }],
+          destination: '/index.md',
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async redirects() {
     return [
