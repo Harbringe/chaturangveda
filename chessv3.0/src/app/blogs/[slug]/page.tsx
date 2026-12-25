@@ -31,9 +31,9 @@ type Post = {
 
 type Params = { params: Promise<{ slug: string }> };
 
-async function getAllPosts(): Promise<Post[]> {
+async function getPublishedPosts(): Promise<Post[]> {
   const db = getDb();
-  const [rows] = await db.query<RowDataPacket[]>('SELECT * FROM posts ORDER BY ISNULL(date), date DESC');
+  const [rows] = await db.query<RowDataPacket[]>('SELECT * FROM posts WHERE published = 1 ORDER BY ISNULL(date), date DESC');
   return rows.map(rowToPost) as Post[];
 }
 
@@ -50,7 +50,7 @@ function formatDate(dateStr: string | undefined): string {
 
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params;
-  const posts = await getAllPosts();
+  const posts = await getPublishedPosts();
   const post = posts.find((p) => p.slug === slug);
   if (!post) return { title: 'Blog | Chaturangveda' };
 
@@ -75,14 +75,13 @@ export async function generateMetadata({ params }: Params) {
 
 export default async function BlogPostPage({ params }: Params) {
   const { slug } = await params;
-  const posts = await getAllPosts();
-  const publishedPosts = posts.filter((p) => p.published !== false);
-  const post = publishedPosts.find((p) => p.slug === slug);
+  const posts = await getPublishedPosts();
+  const post = posts.find((p) => p.slug === slug);
   if (!post) notFound();
 
-  const idx = publishedPosts.indexOf(post);
-  const prev = publishedPosts[idx - 1];
-  const next = publishedPosts[idx + 1];
+  const idx = posts.indexOf(post);
+  const prev = posts[idx - 1];
+  const next = posts[idx + 1];
 
   const articleSchema = {
     '@context': 'https://schema.org',

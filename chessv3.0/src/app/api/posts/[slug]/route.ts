@@ -9,7 +9,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const { slug } = await params;
   const db = getDb();
   const [rows] = await db.query<RowDataPacket[]>(
-    'SELECT * FROM posts WHERE slug = ?',
+    'SELECT * FROM posts WHERE slug = ? AND published = 1',
     [slug]
   );
   if (rows.length === 0) {

@@ -540,10 +540,14 @@ The verification token sits in `layout.tsx` under `verification.google`. Your de
 
 1. User fills out the form on `/book-free-trial`.
 2. Browser sends the data to `/api/contact` (code: `src/app/api/contact/route.ts`).
-3. Server emails `OWNER_EMAIL` through the SMTP mailbox. If that fails, it tries **EmailJS**.
-4. The user gets a success message.
+3. Server checks the details, blocks obvious spam, and saves a copy you can see at `/admin/submissions`.
+4. Server emails `OWNER_EMAIL` through the SMTP mailbox. If that fails, it tries **EmailJS**.
+5. The user gets a success message if the copy was saved or the email was sent.
+
+Spam limits (5 per email address and 20 per network address each hour) are in `src/lib/form-handler.ts`. Validation rules are in `src/lib/form-validation.ts`. Run `npm test` after changing either.
 
 If form submissions stop arriving:
+- Look in `/admin/submissions`. "Not sent" means the details were saved but the email failed.
 - Check the server logs for `SMTP error` or `Form email error`.
 - Check that the `SMTP_*` variables match the mailbox (was its password changed?).
 - Check EmailJS dashboard — has the monthly quota been hit? Does Gmail need reconnecting?

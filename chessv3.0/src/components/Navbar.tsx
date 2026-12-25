@@ -122,6 +122,7 @@ export default function Navbar() {
                 target={STUDENT_LOGIN_ENABLED ? '_blank' : undefined}
                 rel={STUDENT_LOGIN_ENABLED ? 'noopener noreferrer' : undefined}
                 aria-disabled={!STUDENT_LOGIN_ENABLED}
+                title={STUDENT_LOGIN_ENABLED ? undefined : 'Coming soon'}
                 className={styles.lmsBtn}
                 onClick={(e) => { if (!STUDENT_LOGIN_ENABLED) e.preventDefault(); }}
               >
@@ -162,6 +163,7 @@ export default function Navbar() {
           target={STUDENT_LOGIN_ENABLED ? '_blank' : undefined}
           rel={STUDENT_LOGIN_ENABLED ? 'noopener noreferrer' : undefined}
           aria-disabled={!STUDENT_LOGIN_ENABLED}
+          title={STUDENT_LOGIN_ENABLED ? undefined : 'Coming soon'}
           className={styles.lmsBtn}
           onClick={(e) => {
             if (!STUDENT_LOGIN_ENABLED) { e.preventDefault(); return; }

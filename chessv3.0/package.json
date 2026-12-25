@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx src/scripts/seed-db.ts"
+    "seed": "tsx src/scripts/seed-db.ts",
+    "check:live": "node src/scripts/check-live-css.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
@@ -18,7 +20,7 @@
     "jose": "^6.2.2",
     "mysql2": "^3.26.5",
     "next": "16.5.2",
-    "nodemailer": "^8.0.9",
+    "nodemailer": "^11.1.0",
     "razorpay": "^2.9.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -28,16 +30,16 @@
     "three": "^0.183.2"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/nodemailer": "^7.0.11",
+    "@types/node": "^22.20.8",
     "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.1",
     "eslint": "^9",
-    "eslint-config-next": "16.2.1",
+    "eslint-config-next": "^16.5.2",
     "pg": "^8.20.0",
-    "tsx": "^4.21.0",
-    "typescript": "^5"
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
