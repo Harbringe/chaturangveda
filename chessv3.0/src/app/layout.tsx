@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display, Fraunces, JetBrains_Mono, Space_Grotesk, Manrope } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import OrganizationSchema from "@/components/OrganizationSchema";
+import WebMcpTools from "@/components/WebMcpTools";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://chaturangveda.in';
@@ -176,6 +177,7 @@ export default function RootLayout({
       </head>
       <body>
         {children}
+        <WebMcpTools />
         <SpeedInsights />
       </body>
     </html>
