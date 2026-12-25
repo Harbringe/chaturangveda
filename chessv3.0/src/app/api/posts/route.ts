@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
             [limit, offset]
           )
         : await db.query<RowDataPacket[]>(
-            'SELECT * FROM posts ORDER BY ISNULL(date), date DESC'
+            'SELECT * FROM posts WHERE published = 1 ORDER BY ISNULL(date), date DESC'
           );
     console.log('api/posts after posts query', { rowCount: rows.length, total });
 

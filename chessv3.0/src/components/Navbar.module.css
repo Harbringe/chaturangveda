@@ -357,3 +357,11 @@
   background: rgba(21, 101, 192, 0.06);
 }
 
+.lmsBtn[aria-disabled="true"],
+.lmsBtn[aria-disabled="true"]:hover {
+  color: #6b7280;
+  border-color: #d1d5db;
+  background: #f3f4f6;
+  cursor: not-allowed;
+}
+

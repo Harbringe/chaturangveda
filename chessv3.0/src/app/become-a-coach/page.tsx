@@ -9,6 +9,8 @@ import {
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import Honeypot from '@/components/Honeypot';
+import { HONEYPOT_FIELD, validateCoach } from '@/lib/form-validation';
 import styles from './page.module.css';
 
 const countryCodes = [
@@ -59,16 +61,7 @@ export default function BecomeACoachPage() {
   });
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const validate = () => {
-    const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Please enter your full name.';
-    if (!form.phone.trim()) e.phone = 'Please enter your phone number.';
-    else if (!/^\d{4,15}$/.test(form.phone.replace(/[\s\-()]/g, ''))) e.phone = 'Enter a valid phone number.';
-    if (!form.email.trim()) e.email = 'Please enter your email address.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email address.';
-    return e;
-  };
+  const [serverError, setServerError] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -83,22 +76,29 @@ export default function BecomeACoachPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const errs = validate();
+    const honeypot = new FormData(e.currentTarget).get(HONEYPOT_FIELD);
+    const errs = validateCoach(form).errors;
     if (Object.keys(errs).length) { setErrors(errs); return; }
 
     // Open WhatsApp before awaiting anything, or browsers treat it as a popup and block it.
     window.open(buildWhatsAppUrl(), '_blank', 'noopener');
 
+    setServerError('');
     setStatus('loading');
     try {
       const res = await fetch('/api/coach-apply', {
         method: 'POST',
         keepalive: true, // WhatsApp may push this page to the background
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, [HONEYPOT_FIELD]: honeypot }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed');
+      if (!res.ok) {
+        setErrors(data.fields ?? {});
+        setServerError(data.error ?? '');
+        setStatus('error');
+        return;
+      }
       setStatus('success');
     } catch {
       setStatus('error');
@@ -189,6 +189,7 @@ export default function BecomeACoachPage() {
           </div>
 
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <Honeypot />
             <div className={styles.fieldRowNamePhone}>
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="name">
@@ -273,11 +274,13 @@ export default function BecomeACoachPage() {
                   <span className={styles.inputIcon}><FaChessKnight /></span>
                   <input
                     id="rating" name="rating" type="text"
-                    className={styles.input}
+                    className={`${styles.input} ${errors.rating ? styles.inputError : ''}`}
                     placeholder="e.g. 1800"
+                    maxLength={200}
                     value={form.rating} onChange={handleChange}
                   />
                 </div>
+                {errors.rating && <span className={styles.error}>{errors.rating}</span>}
               </div>
 
               <div className={styles.field}>
@@ -286,11 +289,13 @@ export default function BecomeACoachPage() {
                   <span className={styles.inputIcon}><FaClock /></span>
                   <input
                     id="availability" name="availability" type="text"
-                    className={styles.input}
+                    className={`${styles.input} ${errors.availability ? styles.inputError : ''}`}
                     placeholder="e.g. Weekday evenings, Saturdays…"
+                    maxLength={200}
                     value={form.availability} onChange={handleChange}
                   />
                 </div>
+                {errors.availability && <span className={styles.error}>{errors.availability}</span>}
               </div>
             </div>
 
@@ -306,11 +311,12 @@ export default function BecomeACoachPage() {
                 maxLength={400}
                 value={form.message} onChange={handleChange}
               />
+              {errors.message && <span className={styles.error}>{errors.message}</span>}
             </div>
 
             {status === 'error' && (
               <div className={styles.errorBanner}>
-                Something went wrong. Please try WhatsApp directly or refresh and try again.
+                {serverError || 'Something went wrong. Please try WhatsApp directly or refresh and try again.'}
               </div>
             )}
 
