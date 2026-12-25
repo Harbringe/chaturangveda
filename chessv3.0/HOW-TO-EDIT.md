@@ -237,6 +237,7 @@ This file is **secret**. It is *not* committed to git. Look at `.env.local.examp
 | `DB_CONN` | MySQL connection string. Format: `mysql://user:password@host:3306/database`. Special chars in the password (`@`, `:`, `$`) must be URL-encoded (`%40`, `%3A`, `%24`). |
 | `ADMIN_PASSWORD` | The password used to log in at `/admin`. Set this to something strong. |
 | `SESSION_SECRET` | A random 32+ char string used to sign the admin login cookie. Change it = logs everyone out. |
+| `BLOG_API_KEY` | Lets an outside tool add blog posts (see `BLOG-API.md`). A random text of 32+ characters. Leave unset to turn the blog API off. |
 | `SMTP_HOST` / `SMTP_PORT` | Mail server that sends notification emails. For a Hostinger mailbox: `smtp.hostinger.com` and `465`. Leave `SMTP_HOST` unset to use Gmail. |
 | `SMTP_USER` / `SMTP_PASS` | The mailbox address and its password. For Gmail, use an **App Password** (generate at https://myaccount.google.com/apppasswords). |
 | `OWNER_EMAIL` | The inbox that receives form notifications. |

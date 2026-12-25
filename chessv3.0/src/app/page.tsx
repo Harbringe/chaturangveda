@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
 import JsonLd from '@/components/JsonLd';
 import { getContent } from '@/lib/content';
+import { organizationSchema } from '@/lib/site-info';
 
 const AnimatedTextBanner = dynamic(() => import('@/components/AnimatedTextBanner'));
 const StatsSection       = dynamic(() => import('@/components/StatsSection'));
@@ -18,59 +19,8 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://chaturangveda.in';
 
 const ORG_ID = `${SITE_URL}/#organization`;
 
-const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'EducationalOrganization',
-  '@id': ORG_ID,
-  name: 'Chaturangveda',
-  alternateName: ['Chaturangveda Chess Academy', 'Chaturangveda Online Chess'],
-  url: SITE_URL,
-  logo: {
-    '@type': 'ImageObject',
-    url: `${SITE_URL}/logo.png`,
-    width: 200,
-    height: 200,
-  },
-  image: `${SITE_URL}/chaturangveda_logo.png`,
-  description:
-    'Expert online chess coaching for kids by FIDE-rated coaches. Structured 5-level curriculum from beginner to FIDE-rated player. Students across India, USA, UK, UAE, Australia, New Zealand, Netherlands and more.',
-  foundingLocation: {
-    '@type': 'Place',
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Hyderabad',
-      addressRegion: 'Telangana',
-      addressCountry: 'IN',
-    },
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+91-75691-94709',
-    contactType: 'customer service',
-    areaServed: ['IN', 'US', 'GB', 'AE', 'SG', 'AU', 'NZ', 'NL', 'CA'],
-    availableLanguage: ['English', 'Hindi', 'Telugu'],
-    hoursAvailable: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      opens: '09:00',
-      closes: '19:00',
-    },
-  },
-  sameAs: [
-    'https://wa.me/917569194709',
-  ],
-  numberOfEmployees: {
-    '@type': 'QuantitativeValue',
-    minValue: 4,
-  },
-  knowsAbout: [
-    'Chess coaching',
-    'FIDE rated chess',
-    'Tournament preparation',
-    'Chess for children',
-    'Online chess education',
-    'Chess curriculum',
-  ],
+const homeOrganizationSchema = {
+  ...organizationSchema,
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Chess Coaching Programs',
@@ -341,7 +291,7 @@ export default async function Home() {
       : null;
 
   const dynamicOrganizationSchema = {
-    ...organizationSchema,
+    ...homeOrganizationSchema,
     ...(avgRating !== null && {
       aggregateRating: {
         '@type': 'AggregateRating',

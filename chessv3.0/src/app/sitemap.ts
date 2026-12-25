@@ -1,49 +1,45 @@
 import type { MetadataRoute } from 'next';
 import { getDb } from '@/lib/db';
+import { SITE_URL, sitePages } from '@/lib/site-info';
 import { RowDataPacket } from 'mysql2/promise';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://chaturangveda.in';
+// Rebuilt hourly, so new blog posts appear without a redeploy.
+export const revalidate = 3600;
 
-const staticRoutes = [
-  { path: '/',                priority: 1.0,  changeFreq: 'weekly'  as const, lastMod: '2026-04-24' },
-  { path: '/book-free-trial', priority: 0.95, changeFreq: 'monthly' as const, lastMod: '2026-04-24' },
-  { path: '/services',        priority: 0.9,  changeFreq: 'monthly' as const, lastMod: '2026-04-24' },
-  { path: '/curriculum',      priority: 0.9,  changeFreq: 'monthly' as const, lastMod: '2026-04-24' },
-  { path: '/coaches',         priority: 0.85, changeFreq: 'monthly' as const, lastMod: '2026-04-24' },
-  { path: '/blogs',           priority: 0.75, changeFreq: 'weekly'  as const, lastMod: '2026-04-24' },
-  { path: '/contact',         priority: 0.65, changeFreq: 'yearly'  as const, lastMod: '2026-04-24' },
-  { path: '/become-a-coach',  priority: 0.5,  changeFreq: 'yearly'  as const, lastMod: '2026-04-24' },
-];
-
-function safeDate(val: unknown): Date {
-  if (!val) return new Date();
+function toDate(val: unknown): Date | undefined {
+  if (!val) return undefined;
   const d = new Date(val as string | number | Date);
-  return isNaN(d.getTime()) ? new Date() : d;
+  return isNaN(d.getTime()) ? undefined : d;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const statics = staticRoutes.map(({ path, priority, changeFreq, lastMod }) => ({
-    url: `${SITE_URL}${path}`,
-    lastModified: safeDate(lastMod),
-    changeFrequency: changeFreq,
-    priority,
-  }));
-
   let blogPosts: MetadataRoute.Sitemap = [];
+  let newestPost: Date | undefined;
   try {
     const db = getDb();
     const [rows] = await db.query<RowDataPacket[]>(
       'SELECT slug, date, created_at FROM posts WHERE published = 1 ORDER BY date DESC'
     );
-    blogPosts = rows.map((row) => ({
-      url: `${SITE_URL}/blogs/${row.slug}`,
-      lastModified: safeDate(row.date ?? row.created_at),
-      changeFrequency: 'monthly' as const,
-      priority: 0.65,
-    }));
+    blogPosts = rows.map((row) => {
+      const lastModified = toDate(row.date) ?? toDate(row.created_at);
+      if (lastModified && (!newestPost || lastModified > newestPost)) newestPost = lastModified;
+      return {
+        url: `${SITE_URL}/blogs/${row.slug}`,
+        lastModified,
+        changeFrequency: 'monthly' as const,
+        priority: 0.65,
+      };
+    });
   } catch {
     // DB unavailable at build time — sitemap will only include static routes
   }
+
+  const statics = sitePages.map(({ path, priority, changeFreq, updated }) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: (path === '/blogs' && newestPost) || new Date(updated),
+    changeFrequency: changeFreq,
+    priority,
+  }));
 
   return [...statics, ...blogPosts];
 }

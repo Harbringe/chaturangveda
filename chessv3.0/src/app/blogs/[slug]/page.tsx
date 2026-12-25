@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Params) {
       publishedTime: post.date,
       authors: [post.author || 'Chaturangveda'],
       section: post.category,
-      images: [{ url: `${SITE_URL}${post.image}`, alt: post.title, width: 1200, height: 630 }],
+      images: [{ url: new URL(post.image || '/chaturangveda_logo.png', SITE_URL).href, alt: post.title, width: 1200, height: 630 }],
     },
   };
 }
@@ -91,7 +91,7 @@ export default async function BlogPostPage({ params }: Params) {
     description: post.excerpt,
     image: {
       '@type': 'ImageObject',
-      url: `${SITE_URL}${post.image}`,
+      url: new URL(post.image || '/chaturangveda_logo.png', SITE_URL).href,
       width: 1200,
       height: 630,
     },
