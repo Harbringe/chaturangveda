@@ -8,6 +8,8 @@ import {
 } from 'react-icons/fa';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import Honeypot from '@/components/Honeypot';
+import { CHILD_AGE, HONEYPOT_FIELD, validateTrial } from '@/lib/form-validation';
 import styles from './page.module.css';
 
 const BOOKING_BASE = 'https://chaturangveda.wise.live/book/consultation';
@@ -86,6 +88,7 @@ export default function BookFreeTrial() {
   const [levelOpen, setLevelOpen] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [bookingUrl, setBookingUrl] = useState('');
+  const [serverError, setServerError] = useState('');
   const levelRef = useRef<HTMLDivElement>(null);
 
   // Close level dropdown on outside click
@@ -113,24 +116,11 @@ export default function BookFreeTrial() {
     setLevelOpen(false);
   };
 
-  const validate = (): Errors => {
-    const e: Errors = {};
-    if (!form.parentName.trim())  e.parentName  = 'Please enter your name.';
-    if (!form.childName.trim())   e.childName   = "Please enter your child's name.";
-    if (!form.childAge.trim())    e.childAge    = "Please enter your child's age.";
-    if (!form.email.trim())       e.email       = 'Please enter your email.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email address.';
-    if (!form.phone.trim())       e.phone       = 'Please enter your phone number.';
-    else if (!/^\d{4,15}$/.test(form.phone.replace(/[\s\-()]/g, ''))) e.phone = 'Enter a valid phone number.';
-    return e;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const errs = validate();
+    const honeypot = new FormData(e.currentTarget).get(HONEYPOT_FIELD);
+    const { data: clean, errors: errs } = validateTrial(form);
     if (Object.keys(errs).length) { setErrors(errs); return; }
-
-    const fullPhone = `${form.countryCode}${form.phone.replace(/[\s\-()]/g, '')}`;
 
     // Derive country label from selected dial code
     const countryEntry = countryCodes.find((c) => c.dial === form.countryCode);
@@ -138,26 +128,26 @@ export default function BookFreeTrial() {
 
     // Open the calendar before awaiting anything: browsers block window.open
     // once the click is no longer "active". It must open even if the email fails.
-    const url = buildBookingUrl(form.parentName.trim(), form.email.trim(), fullPhone, country);
+    const url = buildBookingUrl(clean.parentName, clean.email, clean.phone, country);
     setBookingUrl(url);
     window.open(url, '_blank', 'noopener');
 
+    setServerError('');
     setStatus('loading');
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         keepalive: true, // the calendar tab may push this page to the background
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          parentName: form.parentName.trim(),
-          childName: form.childName.trim(),
-          email: form.email.trim(),
-          phone: fullPhone,
-        }),
+        body: JSON.stringify({ ...clean, [HONEYPOT_FIELD]: honeypot }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed');
+      if (!res.ok) {
+        setErrors(data.fields ?? {});
+        setServerError(data.error ?? '');
+        setStatus('error');
+        return;
+      }
 
       setStatus('success');
     } catch {
@@ -234,6 +224,7 @@ export default function BookFreeTrial() {
           </div>
 
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <Honeypot />
 
             {/* Parent name + Child name */}
             <div className={styles.fieldRow}>
@@ -280,7 +271,7 @@ export default function BookFreeTrial() {
                   <span className={styles.inputIcon}><FaBirthdayCake /></span>
                   <input
                     id="childAge" name="childAge" type="number"
-                    min="4" max="20"
+                    min={CHILD_AGE.min} max={CHILD_AGE.max}
                     className={`${styles.input} ${errors.childAge ? styles.inputError : ''}`}
                     placeholder="e.g. 8"
                     value={form.childAge} onChange={handleChange}
@@ -376,11 +367,13 @@ export default function BookFreeTrial() {
                 <span className={styles.inputIcon}><FaClock /></span>
                 <input
                   id="preferredTime" name="preferredTime" type="text"
-                  className={styles.input}
+                  className={`${styles.input} ${errors.preferredTime ? styles.inputError : ''}`}
                   placeholder="e.g. Weekday evenings, Saturday mornings…"
+                  maxLength={200}
                   value={form.preferredTime} onChange={handleChange}
                 />
               </div>
+              {errors.preferredTime && <span className={styles.error}>{errors.preferredTime}</span>}
             </div>
 
             {/* Message */}
@@ -392,8 +385,10 @@ export default function BookFreeTrial() {
                 id="message" name="message"
                 className={styles.textarea}
                 placeholder="Questions or special requirements…"
+                maxLength={1000}
                 value={form.message} onChange={handleChange}
               />
+              {errors.message && <span className={styles.error}>{errors.message}</span>}
             </div>
 
             {status === 'success' && (
@@ -405,7 +400,7 @@ export default function BookFreeTrial() {
 
             {status === 'error' && (
               <div className={styles.errorBanner} role="alert">
-                We could not send your details by email. Please message us on WhatsApp below, or{' '}
+                {serverError || 'We could not send your details. Please message us on WhatsApp below.'} You can also{' '}
                 <a href={bookingUrl} target="_blank" rel="noopener noreferrer">pick a slot in the booking calendar</a>.
               </div>
             )}

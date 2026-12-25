@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 
 const COOKIE_NAME = 'cv-admin-session';
-const SECRET = new TextEncoder().encode(
-  process.env.SESSION_SECRET ?? 'fallback-dev-secret-32-chars-min!!'
-);
+const SECRET = process.env.SESSION_SECRET
+  ? new TextEncoder().encode(process.env.SESSION_SECRET)
+  : null;
 
 export default async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -16,7 +16,7 @@ export default async function proxy(req: NextRequest) {
   if (pathname === '/admin/login') return NextResponse.next();
 
   const token = req.cookies.get(COOKIE_NAME)?.value;
-  if (!token) {
+  if (!token || !SECRET) {
     return NextResponse.redirect(new URL('/admin/login', req.url));
   }
 
